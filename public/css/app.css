@@ -110,3 +110,58 @@ form input[name="status"][value="ditolak"] ~ button { background: var(--danger);
 
 /* pesan error */
 .alert-error { background: #fdecea; color: #b3261e; border-color: #f5c2c0; }
+
+/* laporan */
+.kop { text-align: center; margin: 8px 0 16px; }
+.kop h2, .kop h3, .kop p { margin: 2px 0; }
+.aksi-laporan { display: flex; gap: 10px; align-items: center; margin: 12px 0; }
+.aksi-laporan a.btn-unduh { background: #1d7a46; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; }
+
+@media print {
+    .sidebar, .no-print { display: none !important; }
+    .main { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+    body { background: #fff; }
+    table { font-size: 11px; }
+    th { background: #205D98 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* tombol Buka pada menu laporan */
+td a[href$="/laporan/peminjaman"],
+td a[href$="/laporan/stok"],
+td a[href$="/laporan/kerusakan"] {
+    display: inline-block;
+    background: #1d7a46;
+    color: #fff;
+    padding: 6px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+}
+td a[href$="/laporan/peminjaman"]:hover,
+td a[href$="/laporan/stok"]:hover,
+td a[href$="/laporan/kerusakan"]:hover {
+    background: #166039;
+}
+
+/* tombol Cetak dan Download XLSX: ukuran sama, warna tetap */
+.aksi-laporan { display: flex; align-items: center; gap: 10px; }
+.aksi-laporan button,
+.aksi-laporan a.btn-unduh {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 40px;
+    min-width: 150px;
+    padding: 0 20px;
+    margin: 0;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    border: 0;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+}
+.aksi-laporan span { margin-left: 6px; }

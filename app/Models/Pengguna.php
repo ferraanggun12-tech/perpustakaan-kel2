@@ -34,23 +34,29 @@ class Pengguna extends Authenticatable
         return in_array($this->peran, $roles, true);
     }
 
-    public function isAdmin(): bool
+    public function isSuperAdmin(): bool
     {
-        return $this->peran === 'admin';
+        return $this->peran === 'superadmin';
     }
 
-    // Admin dan petugas mengelola data perpustakaan
+    public function isAdmin(): bool
+    {
+        return in_array($this->peran, ['superadmin', 'admin'], true);
+    }
+
+    // Super admin, admin, dan petugas mengelola data perpustakaan
     public function isStaf(): bool
     {
-        return in_array($this->peran, ['admin', 'petugas'], true);
+        return in_array($this->peran, ['superadmin', 'admin', 'petugas'], true);
     }
 
     public function getLabelPeranAttribute(): string
     {
         return [
-            'admin'    => 'Admin',
-            'petugas'  => 'Petugas Perpustakaan',
-            'pengguna' => 'Anggota',
+            'superadmin' => 'Super Admin',
+            'admin'      => 'Admin',
+            'petugas'    => 'Petugas Perpustakaan',
+            'pengguna'   => 'Anggota',
         ][$this->peran] ?? ucfirst($this->peran);
     }
 
