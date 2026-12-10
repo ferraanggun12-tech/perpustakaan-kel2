@@ -109,4 +109,43 @@
         </div>
     </div>
 </div>
+
+<div class="panels" id="panel-status">
+    <div class="panel wide">
+        <h3>STATUS PEMINJAMAN</h3>
+        <p class="sub">{{ $staf ? 'Seluruh peminjaman' : 'Peminjaman Anda' }} berdasarkan status</p>
+        <table>
+            <tr><th>Status</th><th>Jumlah</th></tr>
+            @foreach ($perStatus as $status => $jumlah)
+                <tr>
+                    <td><span class="badge {{ $status }}">{{ ucfirst($status) }}</span></td>
+                    <td>{{ $jumlah }}</td>
+                </tr>
+            @endforeach
+            <tr><td>Terlambat (lewat batas waktu)</td><td>{{ $terlambat }}</td></tr>
+        </table>
+    </div>
+
+    <div class="panel side">
+        <h3>{{ $judulPerhatian }}</h3>
+        <p class="sub">{{ $staf ? 'Buku fisik dengan stok 5 atau kurang' : 'Pinjaman aktif Anda' }}</p>
+        <table>
+            <tr>
+                @foreach ($kolomPerhatian as $k)
+                    <th>{{ $k }}</th>
+                @endforeach
+            </tr>
+            @forelse ($perhatian as $baris)
+                <tr>
+                    @foreach ($baris as $sel)
+                        <td>{{ $sel }}</td>
+                    @endforeach
+                </tr>
+            @empty
+                <tr><td colspan="2">{{ $kosongPerhatian }}</td></tr>
+            @endforelse
+        </table>
+    </div>
+</div>
 @endsection
+

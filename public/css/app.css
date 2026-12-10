@@ -165,3 +165,33 @@ td a[href$="/laporan/kerusakan"]:hover {
     cursor: pointer;
 }
 .aksi-laporan span { margin-left: 6px; }
+
+/* ringkasan laporan */
+.ringkasan { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.ringkasan-item { background: #fff; border: 1px solid #d9e2ef; border-radius: 8px; padding: 8px 16px; min-width: 110px; text-align: center; }
+.ringkasan-item strong { display: block; font-size: 20px; color: #205D98; }
+.ringkasan-item span { font-size: 12px; color: #555; }
+
+/* filter laporan: label dan input sebaris */
+.filter-form .filter-item { display: inline-flex; align-items: center; gap: 6px; }
+.filter-form .filter-item label { margin: 0; white-space: nowrap; }
+
+/* kartu laporan abu-abu muda */
+.laporan-card {
+    background: #e9edf2;
+    border: 1px solid #d5dbe3;
+    border-radius: 12px;
+    padding: 20px 24px 24px;
+    margin-top: 16px;
+}
+.laporan-card .kop { margin-top: 0; }
+
+@media print {
+    .laporan-card {
+        background: #fff !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+}

@@ -89,3 +89,24 @@ Role disimpan di kolom `peran` tabel `pengguna`. Pembatasan dilakukan di sisi se
 | Pengguna | mahasiswa@sibiner.test | password123 |
 
 Akun demo hanya untuk pengujian lokal (`php artisan db:seed --class=PenggunaSeeder`).
+
+## Checkpoint Pertemuan 12: File, Dashboard, dan Reporting
+
+File management
+- Upload sampul buku (jpg, jpeg, png, webp, maks. 2 MB), path disimpan di kolom buku.gambar_sampul.
+- Sampul lama dihapus saat diganti dan saat buku dihapus (Buku::hapusSampul).
+
+Dashboard (sumber: tabel buku, kategori, peminjaman)
+| Indikator | Sumber | Makna |
+|---|---|---|
+| Total buku, e-book, buku fisik, kategori | tabel buku dan kategori | Ukuran koleksi |
+| Total peminjaman | tabel peminjaman | Beban layanan (anggota hanya melihat miliknya) |
+| Status peminjaman, terlambat | peminjaman per status dan batas_waktu | Posisi tiap transaksi dalam workflow |
+| Stok menipis (staf) / jatuh tempo (anggota) | buku.stok / peminjaman.batas_waktu | Hal yang perlu ditindaklanjuti |
+| Peminjaman terbaru dan grafik 6 bulan | peminjaman.diajukan_pada | Tren dan aktivitas terkini |
+
+Laporan (hanya Super Admin dan Admin)
+- Peminjaman: filter periode dan status, ringkasan per status dan terlambat.
+- Stok Buku: filter jenis dan stok menipis, ringkasan stok, dipinjam, rusak/hilang.
+- Kerusakan Buku: filter periode dan tingkat, ringkasan eksemplar per tingkat.
+- Cetak lewat browser dan unduh XLSX; periode tidak valid ditolak validasi.

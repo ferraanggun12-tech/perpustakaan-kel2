@@ -26,33 +26,28 @@ class LaporanController extends Controller
     // ---------- Laporan Peminjaman ----------
     public function peminjaman(Request $request)
     {
-        [$kolom, $baris, $periode] = $this->dataPeminjaman($request);
-
-        return view('laporan.peminjaman', [
-            'judul'   => 'Laporan Peminjaman',
-            'periode' => $periode,
-            'kolom'   => $kolom,
-            'baris'   => $baris,
-            'unduh'   => route('laporan.peminjaman.xlsx', $request->query()),
+        return view('laporan.peminjaman', $this->dataPeminjaman($request) + [
+            'judul' => 'Laporan Peminjaman',
+            'unduh' => route('laporan.peminjaman.xlsx', $request->query()),
         ]);
     }
 
     public function peminjamanXlsx(Request $request)
     {
-        [$kolom, $baris, $periode] = $this->dataPeminjaman($request);
-
-        return $this->unduh('laporan-peminjaman', 'Laporan Peminjaman', $periode, $kolom, $baris);
+        return $this->unduh('laporan-peminjaman', 'Laporan Peminjaman', $this->dataPeminjaman($request));
     }
 
     private function dataPeminjaman(Request $request): array
     {
         $request->validate([
+            'search' => 'nullable|string|max:100',
             'dari'   => 'nullable|date',
             'sampai' => 'nullable|date|after_or_equal:dari',
             'status' => 'nullable|in:' . implode(',', self::STATUS),
         ]);
 
         $data = Peminjaman::with(['pengguna', 'buku'])
+            ->when($request->filled('search'), fn ($q) => $q->whereHas('buku', fn ($b) => $this->cariBuku($b, $request->search)))
             ->when($request->filled('dari'), fn ($q) => $q->whereDate('diajukan_pada', '>=', $request->dari))
             ->when($request->filled('sampai'), fn ($q) => $q->whereDate('diajukan_pada', '<=', $request->sampai))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
@@ -73,12 +68,19 @@ class LaporanController extends Controller
             $this->hariTerlambat($p),
         ])->all();
 
+        // Ringkasan
+        $ringkasan = ['Total' => $data->count()];
+        foreach (self::STATUS as $s) {
+            $ringkasan[ucfirst($s)] = $data->where('status', $s)->count();
+        }
+        $ringkasan['Terlambat'] = collect($baris)->filter(fn ($b) => ($b[8] ?? 0) > 0)->count();
+
         $periode = $this->periode($request);
         if ($request->filled('status')) {
             $periode .= ' | Status: ' . ucfirst($request->status);
         }
 
-        return [$kolom, $baris, $periode];
+        return compact('kolom', 'baris', 'periode', 'ringkasan');
     }
 
     private function hariTerlambat(Peminjaman $p): ?int
@@ -100,27 +102,21 @@ class LaporanController extends Controller
     // ---------- Laporan Stok Buku ----------
     public function stok(Request $request)
     {
-        [$kolom, $baris, $periode] = $this->dataStok($request);
-
-        return view('laporan.stok', [
-            'judul'   => 'Laporan Stok Buku',
-            'periode' => $periode,
-            'kolom'   => $kolom,
-            'baris'   => $baris,
-            'unduh'   => route('laporan.stok.xlsx', $request->query()),
+        return view('laporan.stok', $this->dataStok($request) + [
+            'judul' => 'Laporan Stok Buku',
+            'unduh' => route('laporan.stok.xlsx', $request->query()),
         ]);
     }
 
     public function stokXlsx(Request $request)
     {
-        [$kolom, $baris, $periode] = $this->dataStok($request);
-
-        return $this->unduh('laporan-stok-buku', 'Laporan Stok Buku', $periode, $kolom, $baris);
+        return $this->unduh('laporan-stok-buku', 'Laporan Stok Buku', $this->dataStok($request));
     }
 
     private function dataStok(Request $request): array
     {
         $request->validate([
+            'search'  => 'nullable|string|max:100',
             'jenis'   => 'nullable|in:ebook,fisik',
             'menipis' => 'nullable|boolean',
         ]);
@@ -137,6 +133,7 @@ class LaporanController extends Controller
         $menipis = $request->boolean('menipis');
 
         $buku = Buku::with('kategori')
+            ->when($request->filled('search'), fn ($q) => $this->cariBuku($q, $request->search))
             ->when($request->filled('jenis'), fn ($q) => $q->where('jenis', $request->jenis))
             ->when($menipis, fn ($q) => $q->where('jenis', '!=', 'ebook')->where('stok', '<=', self::BATAS_STOK_MENIPIS))
             ->orderBy('judul')
@@ -154,45 +151,52 @@ class LaporanController extends Controller
             (int) ($rusak[$b->id_buku] ?? 0),
         ])->all();
 
+        // Ringkasan
+        $fisik = $buku->where('jenis', '!=', 'ebook');
+        $ringkasan = [
+            'Total judul'             => $buku->count(),
+            'Total stok buku fisik'   => (int) $fisik->sum('stok'),
+            'Judul stok menipis'      => $fisik->filter(fn ($b) => $b->stok <= self::BATAS_STOK_MENIPIS)->count(),
+            'Sedang dipinjam'         => (int) $buku->sum(fn ($b) => (int) ($dipinjam[$b->id_buku] ?? 0)),
+            'Dilaporkan rusak/hilang' => (int) $buku->sum(fn ($b) => (int) ($rusak[$b->id_buku] ?? 0)),
+        ];
+
         $periode = 'Per tanggal ' . now()->translatedFormat('d M Y');
+        if ($request->filled('search')) {
+            $periode .= ' | Pencarian: ' . $request->search;
+        }
         if ($menipis) {
             $periode .= ' | Stok menipis (maks. ' . self::BATAS_STOK_MENIPIS . ')';
         }
 
-        return [$kolom, $baris, $periode];
+        return compact('kolom', 'baris', 'periode', 'ringkasan');
     }
 
     // ---------- Laporan Kerusakan Buku ----------
     public function kerusakan(Request $request)
     {
-        [$kolom, $baris, $periode, $ids] = $this->dataKerusakan($request);
-
-        return view('laporan.kerusakan', [
-            'judul'   => 'Laporan Kerusakan Buku',
-            'periode' => $periode,
-            'kolom'   => $kolom,
-            'baris'   => $baris,
-            'ids'     => $ids,
-            'unduh'   => route('laporan.kerusakan.xlsx', $request->query()),
+        return view('laporan.kerusakan', $this->dataKerusakan($request) + [
+            'judul' => 'Laporan Kerusakan Buku',
+            'unduh' => route('laporan.kerusakan.xlsx', $request->query()),
         ]);
     }
 
     public function kerusakanXlsx(Request $request)
     {
-        [$kolom, $baris, $periode] = $this->dataKerusakan($request);
-
-        return $this->unduh('laporan-kerusakan-buku', 'Laporan Kerusakan Buku', $periode, $kolom, $baris);
+        return $this->unduh('laporan-kerusakan-buku', 'Laporan Kerusakan Buku', $this->dataKerusakan($request));
     }
 
     private function dataKerusakan(Request $request): array
     {
         $request->validate([
+            'search'  => 'nullable|string|max:100',
             'dari'    => 'nullable|date',
             'sampai'  => 'nullable|date|after_or_equal:dari',
             'tingkat' => 'nullable|in:' . implode(',', self::TINGKAT),
         ]);
 
         $data = Kerusakan::with(['buku', 'pelapor'])
+            ->when($request->filled('search'), fn ($q) => $q->whereHas('buku', fn ($b) => $this->cariBuku($b, $request->search)))
             ->when($request->filled('dari'), fn ($q) => $q->whereDate('tanggal', '>=', $request->dari))
             ->when($request->filled('sampai'), fn ($q) => $q->whereDate('tanggal', '<=', $request->sampai))
             ->when($request->filled('tingkat'), fn ($q) => $q->where('tingkat', $request->tingkat))
@@ -210,15 +214,35 @@ class LaporanController extends Controller
             $k->pelapor->nama ?? null,
         ])->all();
 
+        // Ringkasan
+        $ringkasan = [
+            'Total catatan'   => $data->count(),
+            'Total eksemplar' => (int) $data->sum('jumlah'),
+        ];
+        foreach (self::TINGKAT as $t) {
+            $ringkasan['Eksemplar ' . $t] = (int) $data->where('tingkat', $t)->sum('jumlah');
+        }
+
         $periode = $this->periode($request);
         if ($request->filled('tingkat')) {
             $periode .= ' | Tingkat: ' . ucfirst($request->tingkat);
         }
 
-        return [$kolom, $baris, $periode, $data->pluck('id_kerusakan')->all()];
+        $ids = $data->pluck('id_kerusakan')->all();
+
+        return compact('kolom', 'baris', 'periode', 'ringkasan', 'ids');
     }
 
     // ---------- Pembantu bersama ----------
+    // Pencarian judul/penulis, dipakai query Buku maupun relasi buku
+    private function cariBuku($query, string $kata)
+    {
+        return $query->where(function ($w) use ($kata) {
+            $w->where('judul', 'like', "%{$kata}%")
+              ->orWhere('penulis', 'like', "%{$kata}%");
+        });
+    }
+
     private function tanggal($nilai): ?string
     {
         return $nilai ? Carbon::parse($nilai)->translatedFormat('d M Y') : null;
@@ -229,41 +253,55 @@ class LaporanController extends Controller
         $dari = $request->filled('dari') ? Carbon::parse($request->dari)->translatedFormat('d M Y') : null;
         $sampai = $request->filled('sampai') ? Carbon::parse($request->sampai)->translatedFormat('d M Y') : null;
 
-        return match (true) {
+        $teks = match (true) {
             $dari && $sampai => "Periode: {$dari} s/d {$sampai}",
             (bool) $dari     => "Periode: mulai {$dari}",
             (bool) $sampai   => "Periode: sampai {$sampai}",
             default          => 'Periode: semua data',
         };
+
+        if ($request->filled('search')) {
+            $teks .= ' | Pencarian: ' . $request->search;
+        }
+
+        return $teks;
     }
 
-    private function unduh(string $namaBerkas, string $judul, string $periode, array $kolom, array $baris)
+    private function unduh(string $namaBerkas, string $judul, array $d)
     {
+        $kolom = array_merge(['No'], $d['kolom']);
+        $baris = array_map(fn ($b, $i) => array_merge([$i + 1], $b), $d['baris'], array_keys($d['baris']));
+        $akhir = Coordinate::stringFromColumnIndex(count($kolom));
+
+        $ringkasan = [];
+        foreach ($d['ringkasan'] as $label => $nilai) {
+            $ringkasan[] = $label . ': ' . $nilai;
+        }
+
         $xls = new Spreadsheet();
         $sheet = $xls->getActiveSheet();
         $sheet->setTitle(mb_substr($judul, 0, 31));
 
-        $kolom = array_merge(['No'], $kolom);
-        $baris = array_map(fn ($b, $i) => array_merge([$i + 1], $b), $baris, array_keys($baris));
-        $akhir = Coordinate::stringFromColumnIndex(count($kolom));
-
         $sheet->setCellValue('A1', 'Perpustakaan Digital SIBINER - ' . $judul);
-        $sheet->setCellValue('A2', $periode);
+        $sheet->setCellValue('A2', $d['periode']);
         $sheet->setCellValue('A3', 'Dicetak: ' . now()->translatedFormat('d M Y H:i') . ' oleh ' . auth()->user()->nama);
+        $sheet->setCellValue('A4', 'Ringkasan - ' . implode(' | ', $ringkasan));
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
+        $sheet->getStyle('A4')->getFont()->setBold(true);
 
-        $sheet->fromArray($kolom, null, 'A5');
+        $sheet->fromArray($kolom, null, 'A6');
         if ($baris) {
-            $sheet->fromArray($baris, null, 'A6');
+            $sheet->fromArray($baris, null, 'A7');
         }
 
-        $sheet->getStyle("A5:{$akhir}5")->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');
-        $sheet->getStyle("A5:{$akhir}5")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('205D98');
-        $sheet->freezePane('A6');
+        $sheet->getStyle("A6:{$akhir}6")->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');
+        $sheet->getStyle("A6:{$akhir}6")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('205D98');
+        $sheet->freezePane('A7');
 
-        for ($i = 1; $i <= count($kolom); $i++) {
+        for ($i = 2; $i <= count($kolom); $i++) {
             $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($i))->setAutoSize(true);
         }
+        $sheet->getColumnDimension('A')->setWidth(6);
 
         return response()->streamDownload(function () use ($xls) {
             (new Xlsx($xls))->save('php://output');

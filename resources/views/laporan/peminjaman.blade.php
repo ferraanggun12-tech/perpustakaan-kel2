@@ -4,10 +4,16 @@
 
 @section('content')
 <form class="filter-form no-print" method="GET" action="{{ route('laporan.peminjaman') }}">
-    <label>Dari</label>
-    <input type="date" name="dari" value="{{ request('dari') }}">
-    <label>Sampai</label>
-    <input type="date" name="sampai" value="{{ request('sampai') }}">
+    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul / penulis">
+
+    <span class="filter-item">
+        <label>Dari</label>
+        <input type="date" name="dari" value="{{ request('dari') }}">
+    </span>
+    <span class="filter-item">
+        <label>Sampai</label>
+        <input type="date" name="sampai" value="{{ request('sampai') }}">
+    </span>
 
     <select name="status">
         <option value="">Semua status</option>
@@ -20,6 +26,7 @@
     <a href="{{ route('laporan.peminjaman') }}">Reset</a>
     <a href="{{ route('laporan.index') }}">Menu Laporan</a>
 </form>
+@error('search')<div class="error no-print">{{ $message }}</div>@enderror
 @error('dari')<div class="error no-print">{{ $message }}</div>@enderror
 @error('sampai')<div class="error no-print">{{ $message }}</div>@enderror
 
