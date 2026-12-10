@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Laravel\Sanctum\HasApiTokens;
 
 class Pengguna extends Authenticatable
 {
+    use HasApiTokens;
+
     protected $table = 'pengguna';
     protected $primaryKey = 'id_pengguna';
     protected $fillable = ['nama', 'email', 'kata_sandi', 'peran', 'nim'];

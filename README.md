@@ -110,3 +110,30 @@ Laporan (hanya Super Admin dan Admin)
 - Stok Buku: filter jenis dan stok menipis, ringkasan stok, dipinjam, rusak/hilang.
 - Kerusakan Buku: filter periode dan tingkat, ringkasan eksemplar per tingkat.
 - Cetak lewat browser dan unduh XLSX; periode tidak valid ditolak validasi.
+
+## Checkpoint Pertemuan 13: REST API
+
+Autentikasi: Laravel Sanctum (token Bearer). Header wajib: Accept: application/json
+Login: POST /api/login, lalu kirim header Authorization: Bearer <token>
+
+| Method | Endpoint | Fungsi | Role | Status utama |
+|---|---|---|---|---|
+| POST | /api/login | Mendapatkan token | publik | 200 / 401 / 422 |
+| POST | /api/logout | Mencabut token | semua | 200 / 401 |
+| GET | /api/me | Profil pengguna token | semua | 200 / 401 |
+| GET | /api/buku | Daftar buku (search, jenis, id_kategori, page) | semua | 200 / 401 |
+| GET | /api/buku/{id} | Detail buku | semua | 200 / 404 |
+| POST | /api/buku | Tambah buku | superadmin, admin, petugas | 201 / 403 / 422 |
+| PUT/PATCH | /api/buku/{id} | Ubah buku | superadmin, admin, petugas | 200 / 404 / 422 |
+| DELETE | /api/buku/{id} | Hapus buku | superadmin, admin, petugas | 204 / 404 / 422 |
+| GET | /api/peminjaman | Daftar peminjaman (search, status, page); anggota hanya miliknya | semua | 200 / 401 |
+| GET | /api/peminjaman/{id} | Detail peminjaman | pemilik / staf | 200 / 403 / 404 |
+| POST | /api/peminjaman | Ajukan peminjaman | pengguna | 201 / 403 / 422 |
+| POST | /api/peminjaman/{id}/kembalikan | Kembalikan atau serahkan buku | pengguna (pemilik) | 200 / 403 / 422 |
+| PATCH | /api/peminjaman/{id}/status | Ubah status (setujui, tolak, selesai) | superadmin, admin, petugas | 200 / 403 / 422 |
+
+Business rule tetap berlaku di API karena memakai PeminjamanService yang sama dengan web
+(stok, maksimal 3 pinjaman aktif, validasi transisi status, DB::transaction).
+
+Format respons: data tunggal {"data": {...}, "success": true, "message": "..."};
+daftar memakai paginate(10) dengan data, links, dan meta; error validasi 422 berisi message dan errors.
