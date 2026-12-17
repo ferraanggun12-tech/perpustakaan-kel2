@@ -15,7 +15,7 @@
 <a href="{{ route('pengguna.create') }}">Tambah Pengguna</a>
 
 <form class="filter-form" method="GET" action="{{ route('pengguna.index') }}">
-    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama / email / NIM">
+    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama / email / NIM / nomor telepon">
 
     <select name="peran">
         <option value="">Semua peran</option>
@@ -33,7 +33,7 @@
 
 <table>
     <tr>
-        <th>No</th><th>Nama</th><th>Email</th><th>NIM</th><th>Peran</th><th>Aksi</th>
+        <th>No</th><th>Nama</th><th>Email</th><th>NIM</th><th>Nomor Telepon</th><th>Alamat</th><th>Peran</th><th>Aksi</th>
     </tr>
     @forelse ($pengguna as $u)
         <tr>
@@ -41,6 +41,8 @@
             <td>{{ $u->nama }}</td>
             <td>{{ $u->email }}</td>
             <td>{{ $u->nim ?: '-' }}</td>
+            <td>{{ $u->nomor_telepon ?: '-' }}</td>
+            <td>{{ $u->alamat ?: '-' }}</td>
             <td>{{ $u->label_peran }}</td>
             <td>
                 <a href="{{ route('pengguna.edit', $u) }}">Edit</a>

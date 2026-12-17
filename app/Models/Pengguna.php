@@ -11,7 +11,7 @@ class Pengguna extends Authenticatable
 
     protected $table = 'pengguna';
     protected $primaryKey = 'id_pengguna';
-    protected $fillable = ['nama', 'email', 'kata_sandi', 'peran', 'nim'];
+    protected $fillable = ['nama', 'email', 'kata_sandi', 'peran', 'nim','nomor_telepon','alamat'];
     protected $hidden = ['kata_sandi'];
 
     const CREATED_AT = 'dibuat_pada';

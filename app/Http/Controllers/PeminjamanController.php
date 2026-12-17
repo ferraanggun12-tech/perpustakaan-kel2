@@ -23,7 +23,7 @@ class PeminjamanController extends Controller
             $query->where('id_pengguna', auth()->id());
         }
 
-        $peminjaman = $query->get();
+        $peminjaman = $query->paginate(10);
 
         return view('peminjaman.index', compact('peminjaman'));
     }

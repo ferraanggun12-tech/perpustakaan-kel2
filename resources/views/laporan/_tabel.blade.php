@@ -20,7 +20,7 @@
     <div class="aksi-laporan no-print">
         <button type="button" onclick="window.print()">Cetak</button>
         <a class="btn-unduh" href="{{ $unduh }}">Download XLSX</a>
-        <span>Jumlah data: {{ count($baris) }}</span>
+        <span>Menampilkan {{ $baris->count() }} dari {{ $baris->total() }} data.</span>
     </div>
 
     <table>
@@ -35,7 +35,7 @@
         </tr>
         @forelse ($baris as $i => $b)
             <tr>
-                <td>{{ $loop->iteration }}</td>
+                <td>{{ $baris->firstItem() + $loop->index }}</td>
                 @foreach ($b as $sel)
                     <td>{{ $sel === null || $sel === '' ? '-' : $sel }}</td>
                 @endforeach
@@ -53,4 +53,8 @@
             <tr><td colspan="{{ count($kolom) + 2 }}">Tidak ada data untuk filter ini.</td></tr>
         @endforelse
     </table>
+
+    <div class="no-print">
+        {{ $baris->links() }}
+    </div>
 </div>

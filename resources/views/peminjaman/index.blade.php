@@ -108,5 +108,7 @@
         <tr><td colspan="{{ $staf ? 8 : 7 }}">Belum ada pengajuan peminjaman.</td></tr>
     @endforelse
 </table>
+
+{{ $peminjaman->links() }}
 @endsection
 

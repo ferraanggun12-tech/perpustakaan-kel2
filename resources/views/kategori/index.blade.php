@@ -13,7 +13,7 @@
     <tr><th>No</th><th>Nama</th><th>Aksi</th></tr>
     @forelse ($kategori as $k)
         <tr>
-            <td>{{ $loop->iteration }}</td>
+            <td>{{ $kategori->firstItem() + $loop->index }}</td>
             <td>{{ $k->nama }}</td>
             <td>
                 <a href="{{ route('kategori.edit', $k) }}">Edit</a>
@@ -28,4 +28,6 @@
         <tr><td colspan="3">Belum ada kategori.</td></tr>
     @endforelse
 </table>
+
+{{ $kategori->links() }}
 @endsection

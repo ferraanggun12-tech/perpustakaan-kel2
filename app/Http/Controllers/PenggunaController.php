@@ -19,7 +19,8 @@ class PenggunaController extends Controller
                 $q->where(function ($w) use ($s) {
                     $w->where('nama', 'like', "%{$s}%")
                         ->orWhere('email', 'like', "%{$s}%")
-                        ->orWhere('nim', 'like', "%{$s}%");
+                        ->orWhere('nim', 'like', "%{$s}%")
+                        ->orWhere('nomor_telepon', 'like', "%{$s}%");
                 });
             })
             ->when(in_array($request->peran, self::PERAN, true), fn ($q) => $q->where('peran', $request->peran))
@@ -43,6 +44,8 @@ class PenggunaController extends Controller
             'kata_sandi' => 'required|string|min:8|confirmed',
             'peran'      => ['required', Rule::in(self::PERAN)],
             'nim'        => 'nullable|string|max:20',
+            'nomor_telepon' => 'nullable|string|max:20',
+            'alamat'        => 'nullable|string|max:1000',
         ]);
 
         $validated['kata_sandi'] = Hash::make($validated['kata_sandi']);
@@ -67,6 +70,8 @@ class PenggunaController extends Controller
             'kata_sandi' => 'nullable|string|min:8|confirmed',
             'peran'      => ['required', Rule::in(self::PERAN)],
             'nim'        => 'nullable|string|max:20',
+            'nomor_telepon'  => 'nullable|string|max:20',
+            'alamat'         => 'nullable|string|max:1000',
         ]);
 
         // Business rule: super admin tidak boleh mengubah perannya sendiri

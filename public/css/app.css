@@ -195,3 +195,414 @@ td a[href$="/laporan/kerusakan"]:hover {
         margin: 0 !important;
     }
 }
+
+/* Pager tunggal */
+.pager { margin: 16px 0 6px; }
+.pager ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.pager li a, .pager li span {
+    display: inline-block; min-width: 38px; padding: 8px 12px; text-align: center;
+    border: 1px solid #cfd6df; border-radius: 6px; background: #fff;
+    color: #205D98; text-decoration: none; line-height: 1.2;
+}
+.pager li a:hover { background: #e9f1fa; }
+.pager li.aktif span { background: #205D98; border-color: #205D98; color: #fff; font-weight: 700; }
+.pager li.nonaktif span { color: #a9b1bb; background: #f1f3f6; }
+.pager li.titik span { border: none; background: none; }
+.pager-info { margin: 10px 0 0; color: #5b6673; font-size: 14px; }
+
+
+/* PERBAIKAN SIDEBAR DAN TOMBOL LOGOUT */
+.sidebar {
+    box-sizing: border-box;
+    height: 100vh;
+    overflow-y: auto;
+    padding-bottom: 170px;
+}
+
+/* Bagian identitas pengguna dan logout */
+.sidebar-user {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    box-sizing: border-box;
+    padding: 15px 20px 20px;
+    background: #ffffff;
+    border-top: 1px solid #e6e9f0;
+}
+
+/* Tombol logout merah dan terlihat jelas */
+.sidebar-user form {
+    margin: 0;
+}
+
+.sidebar-user button {
+    display: block;
+    width: 100%;
+    height: 42px;
+    margin-top: 12px;
+    padding: 10px;
+    background: #d64545;
+    color: #ffffff;
+    border: none;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.sidebar-user button:hover {
+    background: #b83232;
+}
+
+
+/* Form pengguna */
+textarea {
+    width: 300px;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    resize: vertical;
+}
+
+/* Tabel kelola pengguna */
+table {
+    table-layout: auto;
+}
+
+td {
+    overflow-wrap: anywhere;
+}
+
+td:nth-child(6) {
+    min-width: 180px;
+    max-width: 280px;
+}
+
+
+/* =====================================
+   LOGIN PAGE SIBINER
+   Dominan abu-abu #999DA0
+===================================== */
+
+.guest-page {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100vh;
+    display: block;
+    background: #ffffff;
+    font-family: Arial, sans-serif;
+    color: #30343b;
+}
+
+.login-container {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* PANEL KIRI */
+.login-left {
+    width: 50%;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 45px 6%;
+    background: #999DA0;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Identitas */
+.login-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 25px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.brand-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #999DA0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+/* Deskripsi */
+.login-intro {
+    max-width: 530px;
+    margin: 40px 0;
+}
+
+.intro-label {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 22px;
+    color: #f1f1f1;
+}
+
+.login-intro h1 {
+    font-size: clamp(32px, 4vw, 46px);
+    line-height: 1.2;
+    margin: 0 0 22px;
+    color: #ffffff;
+}
+
+.login-intro p {
+    font-size: 16px;
+    line-height: 1.8;
+    color: #f5f5f5;
+    max-width: 480px;
+}
+
+/* Fitur */
+.login-features {
+    margin-top: 35px;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 20px;
+    font-size: 15px;
+    color: #ffffff;
+}
+
+.feature-check {
+    width: 25px;
+    height: 25px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+/* Footer kiri */
+.login-footer-left {
+    font-size: 12px;
+    color: #eeeeee;
+    line-height: 1.6;
+}
+
+
+/* PANEL KANAN */
+.login-right {
+    width: 50%;
+    min-height: 100vh;
+    box-sizing: border-box;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+}
+
+.login-form-container {
+    width: 100%;
+    max-width: 420px;
+}
+
+/* Judul form */
+.login-heading {
+    margin-bottom: 35px;
+}
+
+.form-label {
+    color: #999DA0;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.login-heading h2 {
+    font-size: 29px;
+    color: #30343b;
+    margin: 15px 0 10px;
+}
+
+.login-heading p {
+    color: #777d82;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* Form */
+.login-field {
+    margin-bottom: 22px;
+}
+
+.login-field label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 9px;
+    color: #42474c;
+}
+
+.login-field input {
+    display: block;
+    width: 100%;
+    height: 49px;
+    box-sizing: border-box;
+    padding: 0 15px;
+    margin: 0;
+    border: 1px solid #d9dcde;
+    border-radius: 9px;
+    background: #f8f9fa;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.login-field input:focus {
+    border-color: #999DA0;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(153,157,160,0.16);
+}
+
+.login-field input::placeholder {
+    color: #a3a7aa;
+}
+
+/* Tombol masuk */
+.login-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    height: 50px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 9px;
+    background: #999DA0;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.login-button:hover {
+    background: #7f8488;
+}
+
+.login-button span {
+    font-size: 20px;
+}
+
+/* Pesan berhasil dan error */
+.login-success {
+    padding: 12px 15px;
+    margin-bottom: 22px;
+    border-radius: 7px;
+    background: #e1f2e5;
+    color: #267344;
+    font-size: 14px;
+}
+
+.login-error {
+    padding: 12px 15px;
+    margin-bottom: 22px;
+    border-radius: 7px;
+    background: #fde8e7;
+    color: #b3261e;
+    font-size: 14px;
+}
+
+.field-error {
+    display: block;
+    margin-top: 6px;
+    color: #d64545;
+    font-size: 12px;
+}
+
+/* Footer kanan */
+.login-bottom {
+    margin-top: 35px;
+    text-align: center;
+    color: #999DA0;
+    font-size: 12px;
+}
+
+
+/* RESPONSIVE TABLET DAN HP */
+@media (max-width: 768px) {
+
+    .login-container {
+        flex-direction: column;
+    }
+
+    .login-left,
+    .login-right {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .login-left {
+        padding: 30px 25px;
+    }
+
+    .login-intro {
+        margin: 55px 0;
+    }
+
+    .login-intro h1 {
+        font-size: 32px;
+    }
+
+    .login-right {
+        padding: 55px 25px;
+    }
+
+    .login-footer-left {
+        margin-top: 25px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .login-left {
+        padding: 25px 22px;
+    }
+
+    .login-brand {
+        font-size: 21px;
+    }
+
+    .login-intro h1 {
+        font-size: 29px;
+    }
+
+    .login-intro p {
+        font-size: 14px;
+    }
+
+    .login-right {
+        padding: 45px 22px;
+    }
+
+    .login-heading h2 {
+        font-size: 25px;
+    }
+}
+

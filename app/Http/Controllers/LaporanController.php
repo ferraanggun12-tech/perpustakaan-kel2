@@ -7,6 +7,7 @@ use App\Models\Kerusakan;
 use App\Models\Peminjaman;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
@@ -26,7 +27,7 @@ class LaporanController extends Controller
     // ---------- Laporan Peminjaman ----------
     public function peminjaman(Request $request)
     {
-        return view('laporan.peminjaman', $this->dataPeminjaman($request) + [
+        return view('laporan.peminjaman', $this->halaman($this->dataPeminjaman($request), $request) + [
             'judul' => 'Laporan Peminjaman',
             'unduh' => route('laporan.peminjaman.xlsx', $request->query()),
         ]);
@@ -102,7 +103,7 @@ class LaporanController extends Controller
     // ---------- Laporan Stok Buku ----------
     public function stok(Request $request)
     {
-        return view('laporan.stok', $this->dataStok($request) + [
+        return view('laporan.stok', $this->halaman($this->dataStok($request), $request) + [
             'judul' => 'Laporan Stok Buku',
             'unduh' => route('laporan.stok.xlsx', $request->query()),
         ]);
@@ -175,7 +176,7 @@ class LaporanController extends Controller
     // ---------- Laporan Kerusakan Buku ----------
     public function kerusakan(Request $request)
     {
-        return view('laporan.kerusakan', $this->dataKerusakan($request) + [
+        return view('laporan.kerusakan', $this->halaman($this->dataKerusakan($request), $request) + [
             'judul' => 'Laporan Kerusakan Buku',
             'unduh' => route('laporan.kerusakan.xlsx', $request->query()),
         ]);
@@ -234,6 +235,24 @@ class LaporanController extends Controller
     }
 
     // ---------- Pembantu bersama ----------
+    // Membagi baris laporan menjadi halaman berisi 10 data, seperti pada Kelola Buku
+    private function halaman(array $d, Request $request, int $perHalaman = 10): array
+    {
+        $total = count($d['baris']);
+        $terakhir = max(1, (int) ceil($total / $perHalaman));
+        $halaman = min(max(1, (int) $request->query('page', 1)), $terakhir);
+
+        $d['baris'] = new LengthAwarePaginator(
+            array_slice($d['baris'], ($halaman - 1) * $perHalaman, $perHalaman, true),
+            $total,
+            $perHalaman,
+            $halaman,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
+
+        return $d;
+    }
+
     // Pencarian judul/penulis, dipakai query Buku maupun relasi buku
     private function cariBuku($query, string $kata)
     {
@@ -310,3 +329,4 @@ class LaporanController extends Controller
         ]);
     }
 }
+
