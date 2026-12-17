@@ -137,3 +137,16 @@ Business rule tetap berlaku di API karena memakai PeminjamanService yang sama de
 
 Format respons: data tunggal {"data": {...}, "success": true, "message": "..."};
 daftar memakai paginate(10) dengan data, links, dan meta; error validasi 422 berisi message dan errors.
+
+## Menjalankan di komputer baru
+
+Prasyarat: PHP 8.3 (ekstensi zip dan gd aktif), Composer, Git, XAMPP (MySQL menyala).
+
+    git clone https://github.com/ferraanggun12-tech/perpustakaan-kel2.git perpus
+    cd perpus
+    powershell -ExecutionPolicy Bypass -File .\setup.ps1
+    php artisan serve
+
+Foto sampul ada di public/sampul dan datanya di database/dump/perpustakaan.sql,
+jadi semua buku dan gambarnya langsung tampil. Jika XAMPP tidak di C:\xampp:
+    powershell -ExecutionPolicy Bypass -File .\setup.ps1 -Xampp "D:\xampp"
